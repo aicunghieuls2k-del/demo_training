@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git Basic Training</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f8;
+      --ink: #152033;
+      --muted: #607086;
+      --border: #dbe4ee;
+      --nav: #101827;
+      --nav-2: #162235;
+      --nav-text: #d8e1ef;
+      --nav-muted: #95a4b8;
+      --git: #f05033;
+      --teal: #0fafa5;
+      --green: #21a67a;
+      --blue: #2563eb;
+      --yellow: #f4b63f;
+      --danger: #c2413c;
+      --code: #0e1525;
+      --shadow: 0 18px 45px rgba(21, 32, 51, .08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1320;
+      --surface: #111b2b;
+      --surface-2: #172336;
+      --ink: #e9eef7;
+      --muted: #a7b4c7;
+      --border: #29384d;
+      --nav: #080d16;
+      --nav-2: #101827;
+      --nav-text: #e7eefb;
+      --nav-muted: #9aa6b7;
+      --code: #070b13;
+      --shadow: 0 18px 45px rgba(0, 0, 0, .24);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 316px;
+      background: linear-gradient(180deg, var(--nav) 0%, var(--nav-2) 100%);
+      color: var(--nav-text);
+      overflow-y: auto;
+      padding: 22px 18px;
+      z-index: 1040;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--git);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(240, 80, 51, .25);
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--nav-muted);
+      font-size: 12px;
+    }
+
+    .side-search {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .side-search i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--nav-muted);
+      font-size: 14px;
+    }
+
+    .side-search input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .06);
+      color: var(--nav-text);
+      border-radius: 8px;
+      height: 40px;
+      padding: 0 12px 0 36px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .side-search input::placeholder { color: var(--nav-muted); }
+
+    .nav-section-title {
+      color: var(--nav-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+      margin: 18px 8px 8px;
+      letter-spacing: .06em;
+    }
+
+    .course-nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .course-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      color: var(--nav-text);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+
+    .course-nav a i {
+      color: var(--nav-muted);
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .course-nav a:hover,
+    .course-nav a.active {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .course-nav a.active i { color: var(--git); }
+
+    .progress-card {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .progress-card small { color: var(--nav-muted); }
+
+    .progress {
+      height: 8px;
+      background: rgba(255, 255, 255, .12);
+      border-radius: 99px;
+    }
+
+    .progress-bar {
+      background: linear-gradient(90deg, var(--git), var(--teal));
+      border-radius: 99px;
+    }
+
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      background: rgba(245, 247, 251, .92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    [data-theme="dark"] .mobile-topbar { background: rgba(13, 19, 32, .92); }
+
+    .main {
+      margin-left: 316px;
+      min-height: 100vh;
+      padding: 34px 40px 70px;
+    }
+
+    .content-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .icon-btn,
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 8px 20px rgba(21, 32, 51, .06);
+    }
+
+    .lang-toggle {
+      width: 44px;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .hero-panel,
+    .lesson {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 24px;
+    }
+
+    .hero-panel { margin-top: 0; }
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+    }
+
+    .hero-copy {
+      padding: 34px;
+      border-right: 1px solid var(--border);
+    }
+
+    .hero-copy h2 {
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: .98;
+      font-weight: 900;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+
+    .hero-copy p {
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+      margin: 0 0 24px;
+      max-width: 760px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      color: var(--git);
+    }
+
+    .metric span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .git-visual {
+      padding: 28px;
+      min-height: 400px;
+      display: grid;
+      align-content: center;
+      background:
+        linear-gradient(135deg, rgba(240, 80, 51, .12), transparent 34%),
+        linear-gradient(220deg, rgba(15, 175, 165, .14), transparent 42%),
+        var(--surface);
+    }
+
+    .graph-board {
+      border: 1px solid var(--border);
+      background: var(--code);
+      color: #e7edf8;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(8, 13, 22, .18);
+    }
+
+    .terminal-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      background: #141d2e;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--git);
+    }
+
+    .dot:nth-child(2) { background: var(--yellow); }
+    .dot:nth-child(3) { background: var(--green); }
+
+    .graph-canvas {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .graph-row {
+      display: grid;
+      grid-template-columns: 92px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .commit-line {
+      position: relative;
+      height: 18px;
+    }
+
+    .commit-line::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      right: 0;
+      top: 8px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--git), var(--teal));
+    }
+
+    .commit-dot {
+      position: relative;
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--git);
+      box-shadow: 0 0 0 4px rgba(240, 80, 51, .16);
+    }
+
+    .commit-dot.teal {
+      background: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 175, 165, .17);
+    }
+
+    .commit-dot.green {
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(33, 166, 122, .17);
+    }
+
+    .branch-tag {
+      border: 1px solid rgba(255, 255, 255, .13);
+      background: rgba(255, 255, 255, .06);
+      padding: 6px 9px;
+      border-radius: 6px;
+      color: #c8d6eb;
+      white-space: nowrap;
+    }
+
+    .lesson-header {
+      padding: 24px 26px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .lesson-kicker {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--git);
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+    }
+
+    .lesson h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.16;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .lesson .lead {
+      color: var(--muted);
+      font-size: 16px;
+      margin: 10px 0 0;
+      line-height: 1.65;
+    }
+
+    .done-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      background: var(--surface-2);
+    }
+
+    .lesson-body { padding: 24px 26px 28px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      background: var(--surface);
+    }
+
+    .info-box.accent { border-left: 4px solid var(--git); }
+    .info-box.teal { border-left: 4px solid var(--teal); }
+    .info-box.green { border-left: 4px solid var(--green); }
+    .info-box.blue { border-left: 4px solid var(--blue); }
+
+    .info-box h3 {
+      font-size: 15px;
+      font-weight: 850;
+      margin: 0 0 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .info-box p,
+    .info-box li {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .info-box p:last-child,
+    .info-box ul:last-child,
+    .info-box ol:last-child { margin-bottom: 0; }
+
+    .code-panel {
+      position: relative;
+      background: var(--code);
+      color: #dce7f7;
+      border-radius: 8px;
+      margin: 16px 0;
+      border: 1px solid rgba(255, 255, 255, .08);
+      overflow: hidden;
+    }
+
+    .code-panel .code-title {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 48px 0 14px;
+      background: #141d2e;
+      color: #9fb0c8;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .code-panel pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.65;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    .graph-board .code-panel pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, .08);
+      color: #dce7f7;
+      border-color: rgba(255, 255, 255, .14);
+      box-shadow: none;
+    }
+
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .hero-copy .flow-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .flow-step {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--surface-2);
+      min-height: 110px;
+    }
+
+    .flow-step strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      margin: 16px 0;
+    }
+
+    .table {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .table thead th {
+      background: var(--surface-2);
+      border-bottom-color: var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .table td,
+    .table th {
+      border-color: var(--border);
+      vertical-align: top;
+      padding: 12px;
+    }
+
+    .callout {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--yellow);
+      background: color-mix(in srgb, var(--yellow) 9%, var(--surface));
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+      margin: 16px 0;
+    }
+
+    .command-lab {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 16px;
+    }
+
+    .command-lab label {
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .form-control,
+    .form-select {
+      border-radius: 8px;
+      border-color: var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      min-height: 42px;
+      font-size: 14px;
+    }
+
+    .btn-git {
+      background: var(--git);
+      border-color: var(--git);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 750;
+    }
+
+    .btn-git:hover,
+    .btn-git:focus {
+      background: #d9432a;
+      border-color: #d9432a;
+      color: #fff;
+    }
+
+    .quiz {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quiz-option {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .quiz-option.correct {
+      border-color: rgba(33, 166, 122, .5);
+      background: color-mix(in srgb, var(--green) 11%, var(--surface));
+    }
+
+    .quiz-option.wrong {
+      border-color: rgba(194, 65, 60, .5);
+      background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+    }
+
+    .quiz-result {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 24px;
+    }
+
+    .source-list a {
+      color: var(--blue);
+      word-break: break-word;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1040;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .back-top.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .search-hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .hero-content,
+      .command-lab {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy { border-right: 0; border-bottom: 1px solid var(--border); }
+      .flow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .mobile-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .sidebar {
+        transform: translateX(-104%);
+        transition: transform .24s ease;
+        box-shadow: 18px 0 50px rgba(0, 0, 0, .28);
+      }
+
+      body.sidebar-open .sidebar { transform: translateX(0); }
+
+      .main {
+        margin-left: 0;
+        padding: 18px 14px 58px;
+      }
+
+      .top-actions { display: none; }
+      .hero-copy, .git-visual, .lesson-header, .lesson-body { padding: 20px; }
+      .hero-metrics, .info-grid, .flow-strip { grid-template-columns: 1fr; }
+      .lesson-header { grid-template-columns: 1fr; }
+      .done-toggle { justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i class="bi bi-git"></i></div>
+      <div>
+        <h1>Git Basic Training</h1>
+        <p id="brandSubtitle"></p>
+      </div>
+    </div>
+
+    <div class="side-search">
+      <i class="bi bi-search"></i>
+      <input id="lessonSearch" type="search">
+    </div>
+
+    <div class="nav-section-title" id="navSectionTitle"></div>
+    <nav class="course-nav" id="courseNav"></nav>
+
+    <div class="progress-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong id="progressTitle"></strong>
+        <small id="progressText">0%</small>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Learning progress">
+        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+      </div>
+      <small class="d-block mt-2" id="progressHint"></small>
+    </div>
+  </aside>
+
+  <div class="mobile-topbar">
+    <button class="icon-btn" id="openMenu" type="button" aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <strong>Git Basic Training</strong>
+    <div class="mobile-actions">
+      <button class="icon-btn lang-toggle" type="button" aria-label="Switch language"></button>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+    </div>
+  </div>
+
+  <main class="main">
+    <div class="content-wrap">
+      <div class="top-actions">
+        <button class="icon-btn lang-toggle" type="button" aria-label="Switch language"></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+        <button class="icon-btn" id="printPage" type="button" aria-label="Print"><i class="bi bi-printer"></i></button>
+      </div>
+      <div id="courseContent"></div>
+    </div>
+  </main>
+
+  <button class="icon-btn back-top" id="backTop" type="button" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const ui = {
+      vi: {
+        brandSubtitle: 'Từ cơ bản đến nâng cao cho dự án thực tế',
+        searchPlaceholder: 'Tìm bài học, lệnh, case study',
+        learningPath: 'Lộ trình học',
+        progressTitle: 'Tiến độ học',
+        progressHint: 'Đánh dấu từng module sau khi thực hành xong.',
+        navOverview: 'Tổng quan khóa học',
+        navSources: 'Nguồn tham khảo',
+        done: 'Đã học',
+        definition: 'Định nghĩa',
+        usage: 'Cách sử dụng',
+        caseStudy: 'Case study',
+        bestPractices: 'Best practices',
+        syntaxDemo: 'Syntax demo',
+        workflowDemo: 'workflow demo',
+        commandLab: 'workflow generator',
+        taskType: 'Tình huống',
+        branchName: 'Tên branch hoặc module',
+        generateWorkflow: 'Tạo workflow',
+        print: 'In tài liệu',
+        theme: 'Đổi giao diện sáng/tối',
+        language: 'Đổi sang tiếng Anh',
+        languageLabel: 'EN',
+        quizCorrect: 'Đúng. Revert tạo commit mới đảo ngược thay đổi, phù hợp với history đã public.',
+        quizWrong: 'Chưa đúng. Với main đã public, tránh rewrite history; hãy dùng git revert.',
+        sourcesLead: 'Nội dung được tổng hợp và diễn giải lại bằng tiếng Việt từ các tài liệu Git phổ biến, ưu tiên nguồn chính thức.'
+      },
+      en: {
+        brandSubtitle: 'From fundamentals to advanced real-project Git',
+        searchPlaceholder: 'Search lessons, commands, case studies',
+        learningPath: 'Learning path',
+        progressTitle: 'Learning progress',
+        progressHint: 'Mark each module after you finish practicing it.',
+        navOverview: 'Course overview',
+        navSources: 'References',
+        done: 'Done',
+        definition: 'Definition',
+        usage: 'How to use',
+        caseStudy: 'Case study',
+        bestPractices: 'Best practices',
+        syntaxDemo: 'Syntax demo',
+        workflowDemo: 'workflow demo',
+        commandLab: 'workflow generator',
+        taskType: 'Scenario',
+        branchName: 'Branch or module name',
+        generateWorkflow: 'Generate workflow',
+        print: 'Print document',
+        theme: 'Toggle light/dark theme',
+        language: 'Switch to Vietnamese',
+        languageLabel: 'VI',
+        quizCorrect: 'Correct. Revert creates a new commit that reverses the change, which is safe for public history.',
+        quizWrong: 'Not quite. For public main history, avoid rewriting history; use git revert.',
+        sourcesLead: 'This material is synthesized and explained from widely used Git learning resources, with official documentation prioritized.'
+      }
+    };
+
+    const hero = {
+      vi: {
+        title: 'Git Basic Training',
+        lead: 'Tài liệu này được thiết kế cho học viên muốn dùng Git trong dự án thật: hiểu mô hình snapshot, làm chủ staging, branch, merge, rebase, remote, pull request, phục hồi lỗi, release và các workflow nâng cao.',
+        steps: [
+          ['Học theo tình huống', 'Mỗi module có định nghĩa, cách dùng, case study, demo lệnh và best practices.'],
+          ['Làm được ngay', 'Lệnh mẫu được viết theo ngữ cảnh dự án: feature, hotfix, conflict, release.'],
+          ['Tư duy an toàn', 'Phân biệt lệnh an toàn với lệnh có thể ghi đè history hoặc working directory.'],
+          ['Sẵn sàng làm việc nhóm', 'Có playbook cho branch naming, commit message, PR review và quy trình release.']
+        ],
+        metrics: [
+          ['18', 'module từ cơ bản đến nâng cao'],
+          ['70+', 'lệnh và mẫu workflow thực chiến'],
+          ['8', 'case study tích hợp trong bài']
+        ]
+      },
+      en: {
+        title: 'Git Basic Training',
+        lead: 'This material is designed for learners who want to use Git in real projects: snapshots, staging, branches, merges, rebases, remotes, pull requests, recovery, releases, and advanced workflows.',
+        steps: [
+          ['Scenario-based learning', 'Each module includes a definition, usage guidance, case study, command demo, and best practices.'],
+          ['Practice immediately', 'Commands are written for real project contexts: features, hotfixes, conflicts, and releases.'],
+          ['Safety mindset', 'Understand which commands are safe and which can rewrite history or discard local work.'],
+          ['Team-ready workflow', 'Includes playbooks for branch naming, commit messages, PR review, and release flow.']
+        ],
+        metrics: [
+          ['18', 'modules from basic to advanced'],
+          ['70+', 'hands-on commands and workflows'],
+          ['8', 'case studies throughout the course']
+        ]
+      }
+    };
+
+    const lessons = [
+      {
+        id: 'foundations',
+        icon: 'bi-diagram-3',
+        vi: {
+          module: 'Module 1',
+          nav: '1. Nền tảng Git',
+          title: 'Nền tảng Git: Git thực sự lưu điều gì?',
+          lead: 'Trước khi học lệnh, hãy nắm mental model: Git không chỉ là nơi chứa file, mà là cơ sở dữ liệu snapshot có history, branch và checksum.',
+          definition: 'Git là hệ thống quản lý phiên bản phân tán. Mỗi bản clone có đầy đủ lịch sử, nên bạn có thể commit, xem log, tạo branch và so sánh thay đổi ngay cả khi đang offline.',
+          usage: 'Hãy xem mỗi commit như một snapshot có ý nghĩa của dự án. Git lưu nội dung bằng object và dùng hash để nhận diện, vì vậy lịch sử có tính toàn vẹn và truy vết cao.',
+          caseStudy: 'Team đang phát triển module thanh toán. Dev A làm UI, Dev B làm API. Mỗi người tạo branch riêng, commit cục bộ, sau đó đẩy lên remote và hợp nhất qua pull request.',
+          bestPractices: ['Commit khi dự án đạt một trạng thái có nghĩa, không commit lung tung chỉ để lưu file.', 'Không đưa file bí mật, file build, file tạm hoặc thư viện sinh ra từ tool vào Git.', 'Đọc history như tài liệu kỹ thuật: ai thay đổi gì, vì sao, liên quan ticket nào.'],
+          commands: '# Kiểm tra Git và tạo repo đầu tiên\ngit --version\ngit init shop-api\ncd shop-api\ngit status\n\n# Xem metadata Git tạo ra\nls -la .git',
+          callout: 'Từ khóa cần nhớ: working tree là file bạn đang sửa, staging area là vùng chọn thay đổi cho commit tiếp theo, Git directory là nơi Git lưu object và metadata.'
+        },
+        en: {
+          module: 'Module 1',
+          nav: '1. Git foundations',
+          title: 'Git foundations: what does Git actually store?',
+          lead: 'Before learning commands, build the mental model: Git is not just a folder of files, but a snapshot database with history, branches, and checksums.',
+          definition: 'Git is a distributed version control system. Every clone contains full history, so you can commit, inspect logs, create branches, and compare changes even while offline.',
+          usage: 'Treat every commit as a meaningful project snapshot. Git stores content as objects and identifies them with hashes, which makes history traceable and integrity-focused.',
+          caseStudy: 'A team is building a payment module. Developer A works on UI, Developer B works on API. Each creates a branch, commits locally, pushes to the remote, and merges through a pull request.',
+          bestPractices: ['Commit when the project reaches a meaningful state, not merely to save random files.', 'Do not commit secrets, build outputs, temp files, or generated dependency folders.', 'Read history as technical documentation: who changed what, why, and for which ticket.'],
+          commands: '# Check Git and create your first repository\ngit --version\ngit init shop-api\ncd shop-api\ngit status\n\n# Inspect Git metadata\nls -la .git',
+          callout: 'Key terms: the working tree contains files you edit, the staging area selects changes for the next commit, and the Git directory stores objects and metadata.'
+        }
+      },
+      {
+        id: 'setup',
+        icon: 'bi-sliders',
+        vi: {
+          module: 'Module 2',
+          nav: '2. Cài đặt và cấu hình',
+          title: 'Cài đặt và cấu hình ban đầu',
+          lead: 'Cấu hình đúng giúp commit có danh tính rõ ràng, editor phù hợp, line ending ổn định và kết nối remote ít bị lỗi xác thực.',
+          definition: 'git config quản lý tùy chọn Git theo 3 cấp: system, global và local. Cấu hình local trong repo sẽ ưu tiên hơn global.',
+          usage: 'Đặt tên, email, branch mặc định, editor, cách xử lý line ending và credential helper. Nếu làm việc với GitHub/GitLab, nên dùng SSH key hoặc credential manager thay vì nhập token thủ công mỗi lần.',
+          caseStudy: 'Một học viên commit bằng email cá nhân nên commit không liên kết với tài khoản công ty. Giải pháp: đặt user.email global cho máy cá nhân và local riêng cho repo công ty.',
+          bestPractices: ['Chạy git config --list --show-origin khi cần truy ra cấu hình đến từ file nào.', 'Đặt init.defaultBranch main để thống nhất với phần lớn nền tảng host hiện nay.', 'Chuẩn hóa line ending trong team bằng .gitattributes, không đưa tranh cãi CRLF/LF vào từng PR.'],
+          commands: '# Cấu hình danh tính và branch mặc định\ngit config --global user.name "Nguyễn Văn A"\ngit config --global user.email "a.nguyen@company.com"\ngit config --global init.defaultBranch main\n\n# Cấu hình editor và xem nguồn cấu hình\ngit config --global core.editor "code --wait"\ngit config --list --show-origin\n\n# Cấu hình riêng trong từng repo\ngit config user.email "a.nguyen@client-project.com"'
+        },
+        en: {
+          module: 'Module 2',
+          nav: '2. Setup and configuration',
+          title: 'Initial setup and configuration',
+          lead: 'Good configuration gives commits a clear identity, a useful editor, stable line endings, and fewer remote authentication issues.',
+          definition: 'git config manages Git settings at three levels: system, global, and local. Local repository configuration overrides global configuration.',
+          usage: 'Set your name, email, default branch, editor, line-ending behavior, and credential helper. For GitHub/GitLab, prefer SSH keys or a credential manager over manually typing tokens.',
+          caseStudy: 'A learner commits with a personal email, so commits are not linked to the company account. The fix is to set a global personal email and a local company email for work repositories.',
+          bestPractices: ['Run git config --list --show-origin when you need to know which file provides a setting.', 'Set init.defaultBranch main to align with most modern hosting platforms.', 'Standardize line endings with .gitattributes so CRLF/LF does not pollute every PR.'],
+          commands: '# Configure identity and default branch\ngit config --global user.name "Nguyen Van A"\ngit config --global user.email "a.nguyen@company.com"\ngit config --global init.defaultBranch main\n\n# Configure editor and inspect setting origins\ngit config --global core.editor "code --wait"\ngit config --list --show-origin\n\n# Repository-specific configuration\ngit config user.email "a.nguyen@client-project.com"'
+        }
+      },
+      {
+        id: 'staging',
+        icon: 'bi-layers',
+        vi: {
+          module: 'Module 3',
+          nav: '3. Working tree và staging',
+          title: 'Working tree, staging area và vòng đời file',
+          lead: 'Git có ba trạng thái quan trọng: modified, staged, committed. Nếu hiểu staging, bạn sẽ commit gọn và dễ review hơn.',
+          flow: [['Untracked', 'File mới Git chưa theo dõi. Dùng git add nếu muốn đưa vào history.'], ['Modified', 'File đã được Git biết đến và có thay đổi trong working tree.'], ['Staged', 'Thay đổi đã được chọn cho snapshot tiếp theo.'], ['Committed', 'Snapshot đã nằm trong database cục bộ của Git.']],
+          definition: 'Staging area là nơi bạn chọn chính xác thay đổi nào sẽ đi vào commit. Cùng một file có thể có một phần staged và một phần chưa staged.',
+          usage: 'Dùng git status để xem trạng thái, git diff để xem thay đổi chưa staged, git diff --staged để xem nội dung sắp commit.',
+          caseStudy: 'Bạn sửa cả logic và format trong một file. Hãy dùng git add -p để tách thành hai commit: một commit logic để review, một commit format riêng.',
+          bestPractices: ['Luôn xem git diff --staged trước khi commit.', 'Không dùng git add . một cách máy móc trong repo có file sinh ra từ build.', 'Staging theo hunk giúp commit có chủ đề rõ ràng.'],
+          commands: '# Xem trạng thái ngắn gọn\ngit status -sb\n\n# Stage file hoặc stage từng phần\ngit add src/cart.js\ngit add -p src/cart.js\n\n# Xem khác biệt trước khi commit\ngit diff\ngit diff --staged\n\n# Bỏ stage nhưng giữ thay đổi trong file\ngit restore --staged src/cart.js'
+        },
+        en: {
+          module: 'Module 3',
+          nav: '3. Working tree and staging',
+          title: 'Working tree, staging area, and file lifecycle',
+          lead: 'Git has three important states: modified, staged, and committed. Understanding staging helps you create cleaner commits that are easier to review.',
+          flow: [['Untracked', 'A new file Git is not tracking yet. Use git add if it should enter history.'], ['Modified', 'A tracked file has changes in the working tree.'], ['Staged', 'The change has been selected for the next snapshot.'], ['Committed', 'The snapshot has been stored in the local Git database.']],
+          definition: 'The staging area is where you choose exactly which changes will go into the next commit. A single file can be partly staged and partly unstaged.',
+          usage: 'Use git status to inspect state, git diff to see unstaged changes, and git diff --staged to inspect what is about to be committed.',
+          caseStudy: 'You changed both logic and formatting in one file. Use git add -p to split the work into two commits: one for logic and one for formatting.',
+          bestPractices: ['Always inspect git diff --staged before committing.', 'Do not blindly run git add . in repositories that produce build artifacts.', 'Stage by hunk when it makes commits more focused.'],
+          commands: '# Compact status\ngit status -sb\n\n# Stage a file or stage by hunk\ngit add src/cart.js\ngit add -p src/cart.js\n\n# Inspect differences before commit\ngit diff\ngit diff --staged\n\n# Unstage while keeping file changes\ngit restore --staged src/cart.js'
+        }
+      },
+      {
+        id: 'commits',
+        icon: 'bi-camera',
+        vi: {
+          module: 'Module 4',
+          nav: '4. Commit chất lượng',
+          title: 'Commit chất lượng: nhỏ, rõ, có lý do',
+          lead: 'Commit là đơn vị giao tiếp trong dự án. Một commit tốt giúp review nhanh, rollback gọn và debug có dấu vết.',
+          definition: 'Atomic commit là commit chỉ giải quyết một ý nghĩa thay đổi: sửa bug, thêm hàm, đổi config hoặc cập nhật test. Commit message nên nói vì sao bên cạnh đã làm gì.',
+          usage: 'Viết tiêu đề ngắn, dùng dòng mô tả nếu thay đổi cần bối cảnh. Có thể áp dụng Conventional Commits như feat:, fix:, docs:, refactor:.',
+          caseStudy: 'Bug checkout bị sai phí ship. Commit tốt: fix(checkout): calculate shipping after coupon. Commit kém: update code.',
+          bestPractices: ['Mỗi commit nên build/test được nếu có thể.', 'Không trộn refactor lớn với bug fix sản xuất.', 'Nếu commit sai message hoặc thiếu file và chưa push, dùng commit --amend.'],
+          commands: '# Commit có message rõ ràng\ngit commit -m "feat(cart): add quantity validation"\n\n# Sửa commit cuối khi chưa share cho team\ngit add src/cart.test.js\ngit commit --amend --no-edit\n\n# Tách commit bằng patch staging\ngit add -p src/checkout.js\ngit commit -m "fix(checkout): prevent negative shipping fee"',
+          table: {
+            headers: ['Loại commit', 'Khi dùng', 'Ví dụ message'],
+            rows: [['feat', 'Thêm hành vi mới cho người dùng hoặc API.', 'feat(auth): support password reset'], ['fix', 'Sửa lỗi đang ảnh hưởng chức năng.', 'fix(api): return 404 for missing order'], ['refactor', 'Đổi cấu trúc không đổi hành vi.', 'refactor(cart): extract price calculator'], ['test', 'Thêm/sửa test.', 'test(order): cover expired coupon']]
+          }
+        },
+        en: {
+          module: 'Module 4',
+          nav: '4. Quality commits',
+          title: 'Quality commits: small, clear, and purposeful',
+          lead: 'A commit is a communication unit in a project. Good commits make review faster, rollback cleaner, and debugging traceable.',
+          definition: 'An atomic commit addresses one meaningful change: a bug fix, a new function, a configuration change, or a test update. The message should explain why, not only what changed.',
+          usage: 'Write a short subject line and add a body when context matters. You can use Conventional Commits such as feat:, fix:, docs:, and refactor:.',
+          caseStudy: 'A checkout bug calculates shipping incorrectly. Good commit: fix(checkout): calculate shipping after coupon. Weak commit: update code.',
+          bestPractices: ['Each commit should build or pass relevant tests when possible.', 'Do not mix a large refactor with a production bug fix.', 'If the last local commit has the wrong message or missing files, use commit --amend.'],
+          commands: '# Commit with a clear message\ngit commit -m "feat(cart): add quantity validation"\n\n# Fix the last commit before sharing it\ngit add src/cart.test.js\ngit commit --amend --no-edit\n\n# Split commits with patch staging\ngit add -p src/checkout.js\ngit commit -m "fix(checkout): prevent negative shipping fee"',
+          table: {
+            headers: ['Commit type', 'When to use', 'Example message'],
+            rows: [['feat', 'Add new user-facing behavior or API behavior.', 'feat(auth): support password reset'], ['fix', 'Fix a bug that affects behavior.', 'fix(api): return 404 for missing order'], ['refactor', 'Change structure without changing behavior.', 'refactor(cart): extract price calculator'], ['test', 'Add or update tests.', 'test(order): cover expired coupon']]
+          }
+        }
+      },
+      {
+        id: 'history',
+        icon: 'bi-clock-history',
+        vi: {
+          module: 'Module 5',
+          nav: '5. Đọc lịch sử và diff',
+          title: 'Đọc lịch sử: log, diff, show, blame',
+          lead: 'Khi lỗi xảy ra, người dùng Git giỏi không đoán mò. Họ đọc history, so sánh snapshot và tìm commit liên quan.',
+          definition: 'git log xem chuỗi commit, git diff xem khác biệt giữa các trạng thái, git show xem nội dung một commit, git blame xem dòng code gắn với commit nào.',
+          usage: 'Dùng graph log để xem nhanh branch, dùng diff có path để tập trung file, dùng blame như công cụ truy bối cảnh chứ không phải để đổ lỗi cá nhân.',
+          caseStudy: 'API /orders chậm sau release. Bạn dùng git log -- src/orders, xem commit gần nhất đổi query, rồi git show để đọc patch và test kèm theo.',
+          bestPractices: ['Alias log graph để dùng hằng ngày.', 'Khi review PR, xem diff theo commit nếu tác giả đã tách commit tốt.', 'Đọc message và issue link trước khi sửa lại dòng code cũ.'],
+          commands: '# Log gọn, có graph và branch/tag\ngit log --oneline --decorate --graph --all\n\n# Xem thay đổi theo file\ngit log -- src/orders/service.ts\ngit show HEAD~1\ngit diff main..feature/order-filter\n\n# Ai sửa dòng code này và từ commit nào?\ngit blame src/orders/service.ts'
+        },
+        en: {
+          module: 'Module 5',
+          nav: '5. History and diff',
+          title: 'Reading history: log, diff, show, blame',
+          lead: 'When bugs appear, strong Git users do not guess. They read history, compare snapshots, and find the relevant commit.',
+          definition: 'git log shows commit history, git diff compares states, git show inspects a commit, and git blame maps lines of code to commits.',
+          usage: 'Use graph logs to understand branches, path-limited diffs to focus on files, and blame to find context rather than assign personal fault.',
+          caseStudy: 'The /orders API becomes slow after a release. You run git log -- src/orders, inspect the latest query change, then use git show to read the patch and related tests.',
+          bestPractices: ['Create a graph log alias and use it daily.', 'During PR review, inspect commits individually when the author made good atomic commits.', 'Read commit messages and issue links before rewriting old code.'],
+          commands: '# Compact log with graph and branch/tag labels\ngit log --oneline --decorate --graph --all\n\n# Inspect changes by file\ngit log -- src/orders/service.ts\ngit show HEAD~1\ngit diff main..feature/order-filter\n\n# Which commit last changed this line?\ngit blame src/orders/service.ts'
+        }
+      },
+      {
+        id: 'branching',
+        icon: 'bi-signpost-split',
+        vi: {
+          module: 'Module 6',
+          nav: '6. Branching',
+          title: 'Branching: tách luồng công việc mà vẫn giữ tốc độ',
+          lead: 'Branch trong Git rất nhẹ: về bản chất là con trỏ đến commit. Đây là lý do Git phù hợp với feature branch, hotfix và experiment.',
+          definition: 'Branch là tên tham chiếu đến một commit. HEAD thường trỏ đến branch hiện tại. Khi commit mới, branch hiện tại di chuyển tới commit đó.',
+          usage: 'Tạo branch mới cho từng công việc. Đặt tên theo ý nghĩa: feature/login, bugfix/cart-total, hotfix/payment-timeout.',
+          caseStudy: 'Đang làm feature lớn thì có lỗi production. Tạo nhanh branch hotfix/payment-timeout từ main, sửa lỗi, release, rồi quay lại branch feature.',
+          bestPractices: ['Branch sống càng ngắn càng tốt để giảm conflict.', 'Cập nhật từ main thường xuyên bằng merge hoặc rebase theo quy ước team.', 'Xóa branch local/remote sau khi đã merge để repo gọn.'],
+          commands: '# Tạo và chuyển branch bằng lệnh hiện đại\ngit switch -c feature/login\n\n# Xem branch\ngit branch\ngit branch -vv\n\n# Đổi tên branch hiện tại\ngit branch -m feature/auth-login\n\n# Xóa branch đã merge\ngit branch -d feature/auth-login'
+        },
+        en: {
+          module: 'Module 6',
+          nav: '6. Branching',
+          title: 'Branching: separate work streams without losing speed',
+          lead: 'Branches in Git are lightweight: essentially pointers to commits. This makes Git ideal for feature branches, hotfixes, and experiments.',
+          definition: 'A branch is a named reference to a commit. HEAD usually points to the current branch. When you create a new commit, the current branch moves to it.',
+          usage: 'Create a branch for each unit of work. Name branches by intent: feature/login, bugfix/cart-total, hotfix/payment-timeout.',
+          caseStudy: 'You are working on a large feature when a production issue appears. Create hotfix/payment-timeout from main, fix and release it, then return to your feature branch.',
+          bestPractices: ['Keep branches short-lived to reduce conflicts.', 'Update from main regularly using merge or rebase according to team convention.', 'Delete local and remote branches after merge to keep the repository clean.'],
+          commands: '# Create and switch branch with modern syntax\ngit switch -c feature/login\n\n# Inspect branches\ngit branch\ngit branch -vv\n\n# Rename the current branch\ngit branch -m feature/auth-login\n\n# Delete a merged branch\ngit branch -d feature/auth-login'
+        }
+      },
+      {
+        id: 'merge-conflict',
+        icon: 'bi-shuffle',
+        vi: {
+          module: 'Module 7',
+          nav: '7. Merge và conflict',
+          title: 'Merge và conflict: hợp nhất thay đổi có kiểm soát',
+          lead: 'Merge hợp nhất hai line phát triển. Conflict không phải thảm họa; nó chỉ là Git cần con người chọn kết quả đúng.',
+          definition: 'Fast-forward merge chỉ di chuyển con trỏ branch khi không có lịch sử tách nhánh. Three-way merge tạo merge commit khi hai branch cùng có commit riêng.',
+          usage: 'Trước merge, đảm bảo working tree sạch. Nếu conflict, đọc git status, sửa file có marker, git add file đã sửa, rồi commit hoặc tiếp tục quy trình.',
+          caseStudy: 'Dev A đổi text nút "Buy now", Dev B đổi cùng dòng thành "Checkout". Git dừng lại và hiện marker. Team cần chọn text cuối cùng phù hợp UX, không chỉ chọn máy móc bên nào.',
+          bestPractices: ['Conflict nhỏ: sửa ngay, chạy test liên quan.', 'Conflict lớn: nói chuyện với người sửa cùng khu vực code.', 'Nếu merge đi sai hướng, dùng git merge --abort khi có thể.'],
+          commands: '# Merge feature vào main\ngit switch main\ngit pull --ff-only\ngit merge feature/login\n\n# Khi có conflict\ngit status\n# sửa file, xóa marker <<<<<<<, =======, >>>>>>>\ngit add src/LoginForm.tsx\ngit commit\n\n# Hủy merge đang conflict\ngit merge --abort'
+        },
+        en: {
+          module: 'Module 7',
+          nav: '7. Merge and conflicts',
+          title: 'Merge and conflicts: controlled integration',
+          lead: 'Merge integrates two lines of development. A conflict is not a disaster; it means Git needs a human to choose the correct result.',
+          definition: 'A fast-forward merge only moves a branch pointer when history did not diverge. A three-way merge creates a merge commit when both branches have their own commits.',
+          usage: 'Before merging, keep the working tree clean. If a conflict appears, read git status, edit files with conflict markers, git add resolved files, then commit or continue the process.',
+          caseStudy: 'Developer A changes a button to "Buy now"; Developer B changes the same line to "Checkout". Git stops and shows markers. The team must choose the UX-correct text, not blindly pick one side.',
+          bestPractices: ['For small conflicts, resolve immediately and run related tests.', 'For large conflicts, talk with the person who changed the same code area.', 'If the merge is going the wrong way, use git merge --abort when possible.'],
+          commands: '# Merge a feature into main\ngit switch main\ngit pull --ff-only\ngit merge feature/login\n\n# When there is a conflict\ngit status\n# edit files, remove markers <<<<<<<, =======, >>>>>>>\ngit add src/LoginForm.tsx\ngit commit\n\n# Abort a conflicted merge\ngit merge --abort'
+        }
+      },
+      {
+        id: 'remotes',
+        icon: 'bi-cloud-arrow-up',
+        vi: {
+          module: 'Module 8',
+          nav: '8. Remote, fetch, pull, push',
+          title: 'Remote, fetch, pull, push',
+          lead: 'Remote là bản sao repo ở máy chủ như GitHub, GitLab, Bitbucket. Làm việc team tốt bắt đầu từ việc hiểu sự khác nhau giữa fetch, pull và push.',
+          definition: 'fetch tải thông tin mới về remote mà không trộn vào branch hiện tại. pull là fetch rồi merge/rebase. push gửi commit local lên remote.',
+          usage: 'Dùng git fetch --prune để đồng bộ refs và xóa remote-tracking branch đã mất. Dùng upstream để git push/git pull không cần gõ đầy đủ remote/branch.',
+          caseStudy: 'Bạn push branch mới lên GitHub để mở PR. Lệnh đầu tiên nên là git push -u origin feature/login; các lần sau chỉ cần git push.',
+          bestPractices: ['Trước khi push, chạy test và xem log branch.', 'Với main, dùng git pull --ff-only để tránh merge commit vô tình.', 'Không force push lên branch chung nếu chưa thông báo team.'],
+          commands: '# Xem và thêm remote\ngit remote -v\ngit remote add origin git@github.com:org/shop-api.git\n\n# Đồng bộ từ remote\ngit fetch origin\ngit fetch --prune\ngit pull --ff-only\n\n# Push branch mới và set upstream\ngit push -u origin feature/login'
+        },
+        en: {
+          module: 'Module 8',
+          nav: '8. Remote, fetch, pull, push',
+          title: 'Remote, fetch, pull, push',
+          lead: 'A remote is a repository copy on a server such as GitHub, GitLab, or Bitbucket. Good teamwork starts with understanding fetch, pull, and push.',
+          definition: 'fetch downloads new remote information without integrating it into the current branch. pull means fetch plus merge or rebase. push sends local commits to a remote.',
+          usage: 'Use git fetch --prune to sync refs and remove stale remote-tracking branches. Set an upstream so git push and git pull do not require full remote/branch names.',
+          caseStudy: 'You push a new branch to GitHub to open a PR. The first command should be git push -u origin feature/login; later pushes can simply be git push.',
+          bestPractices: ['Before pushing, run tests and inspect the branch log.', 'On main, use git pull --ff-only to avoid accidental merge commits.', 'Do not force-push to a shared branch without telling the team.'],
+          commands: '# Inspect and add remotes\ngit remote -v\ngit remote add origin git@github.com:org/shop-api.git\n\n# Sync from remote\ngit fetch origin\ngit fetch --prune\ngit pull --ff-only\n\n# Push a new branch and set upstream\ngit push -u origin feature/login'
+        }
+      },
+      {
+        id: 'collaboration',
+        icon: 'bi-people',
+        vi: {
+          module: 'Module 9',
+          nav: '9. Collaboration workflow',
+          title: 'Collaboration workflow: từ branch đến pull request',
+          lead: 'Trong dự án thực tế, Git không dùng một mình. Nó đi cùng review, CI, issue, protected branch và quy ước team.',
+          definition: 'Pull request là đề xuất hợp nhất thay đổi, nơi team thảo luận, review diff, xem checks và quyết định merge. GitHub Flow thường gồm: branch, commit, PR, review, merge, deploy.',
+          usage: 'Mở PR sớm ở dạng draft nếu cần feedback. Mô tả what, why, test evidence. Nhớ gắn issue, screenshot/log nếu thay đổi có UI hoặc behavior.',
+          caseStudy: 'Feature coupon chậm tiến độ. Thay vì giữ branch 2 tuần, team tách thành PR schema, PR API, PR UI. Mỗi PR nhỏ hơn, CI nhanh hơn, conflict ít hơn.',
+          bestPractices: ['PR nhỏ và tập trung để reviewer có thể đọc trong 15-30 phút.', 'Không merge nếu CI đỏ hoặc chưa có cách rollback.', 'Với sản phẩm release liên tục, ưu tiên branch ngắn hạn/trunk-based hơn Gitflow nặng nề nếu team có CI/CD tốt.'],
+          commands: '# Mẫu workflow feature branch\ngit switch main\ngit pull --ff-only\ngit switch -c feature/coupon\n\n# Làm việc, commit, push, mở PR trên hosting\ngit add src/coupon\ngit commit -m "feat(coupon): apply percentage discount"\ngit push -u origin feature/coupon',
+          table: {
+            headers: ['Workflow', 'Phù hợp', 'Lưu ý'],
+            rows: [['GitHub Flow', 'Web/app deploy liên tục, team vừa và nhỏ.', 'Cần CI tốt và protected main.'], ['Trunk-based', 'Team DevOps trưởng thành, feature flag, release nhanh.', 'Branch rất ngắn, merge liên tục.'], ['Gitflow', 'Sản phẩm release theo đợt, nhiều bản bảo trì.', 'Nhiều branch dài hạn, dễ nặng với CI/CD hiện đại.'], ['Fork and pull', 'Open source hoặc không cấp quyền ghi trực tiếp.', 'Cần sync fork và mở PR về upstream.']]
+          }
+        },
+        en: {
+          module: 'Module 9',
+          nav: '9. Collaboration workflow',
+          title: 'Collaboration workflow: from branch to pull request',
+          lead: 'In real projects, Git is not used alone. It works with reviews, CI, issues, protected branches, and team conventions.',
+          definition: 'A pull request proposes integrating changes. It is where the team discusses, reviews diffs, checks CI, and decides whether to merge. GitHub Flow usually includes branch, commit, PR, review, merge, and deploy.',
+          usage: 'Open a draft PR early when you need feedback. Describe what changed, why, and test evidence. Link issues and add screenshots or logs when UI or behavior changes.',
+          caseStudy: 'A coupon feature is running late. Instead of keeping one branch for two weeks, the team splits it into schema, API, and UI PRs. Each PR is smaller, CI is faster, and conflicts are reduced.',
+          bestPractices: ['Keep PRs small and focused enough to review in 15-30 minutes.', 'Do not merge when CI fails or rollback is unclear.', 'For continuously released products, short-lived branches or trunk-based flow can be lighter than heavy Gitflow when CI/CD is strong.'],
+          commands: '# Feature branch workflow template\ngit switch main\ngit pull --ff-only\ngit switch -c feature/coupon\n\n# Work, commit, push, then open a PR on your hosting platform\ngit add src/coupon\ngit commit -m "feat(coupon): apply percentage discount"\ngit push -u origin feature/coupon',
+          table: {
+            headers: ['Workflow', 'Best fit', 'Note'],
+            rows: [['GitHub Flow', 'Web/apps with continuous deployment and small to medium teams.', 'Requires good CI and protected main.'], ['Trunk-based', 'Mature DevOps teams with feature flags and fast releases.', 'Branches are very short and merged continuously.'], ['Gitflow', 'Products released in batches with multiple maintenance versions.', 'Many long-lived branches can feel heavy with modern CI/CD.'], ['Fork and pull', 'Open source or contributors without direct write access.', 'Requires syncing forks and opening PRs to upstream.']]
+          }
+        }
+      },
+      {
+        id: 'undo',
+        icon: 'bi-arrow-counterclockwise',
+        vi: {
+          module: 'Module 10',
+          nav: '10. Undo và recovery',
+          title: 'Undo và recovery: sửa sai không mất dữ liệu',
+          lead: 'Git có nhiều cách quay lại, nhưng mỗi lệnh tác động vào vùng khác nhau: working tree, index, commit history. Dùng sai lệnh có thể mất thay đổi chưa commit.',
+          definition: 'restore thường dùng để bỏ thay đổi file. revert tạo commit mới đảo ngược commit cũ. reset di chuyển branch và có thể tác động index/working tree.',
+          usage: 'Dùng revert cho commit đã public. Dùng reset --soft để gom commit chưa push. Dùng reflog khi bạn cần tìm lại HEAD trước đó.',
+          caseStudy: 'Một commit gây lỗi đã merge vào main. Không reset main. Tạo commit đảo ngược bằng git revert, push, CI chạy lại, sau đó sửa bug trong PR mới.',
+          bestPractices: ['Trước lệnh nguy hiểm, chạy git status và nếu cần tạo branch backup.', 'Tránh reset --hard khi có thay đổi chưa commit.', 'Public history: revert. Local history: có thể reset/rebase nếu bạn hiểu tác động.'],
+          commands: '# Hủy thay đổi file chưa commit\ngit restore src/cart.js\n\n# Đảo ngược commit đã public\ngit revert a1b2c3d\n\n# Tìm lại trạng thái trước khi reset nhầm\ngit reflog\ngit switch -c rescue HEAD@{2}',
+          table: {
+            headers: ['Tình huống', 'Lệnh nên dùng', 'An toàn cho public?'],
+            rows: [['Bỏ stage một file', 'git restore --staged file', 'Có'], ['Bỏ thay đổi chưa commit', 'git restore file', 'Có, nhưng mất thay đổi file đó'], ['Đảo ngược commit đã push', 'git revert <sha>', 'Có'], ['Gom commit local', 'git reset --soft HEAD~2', 'Không nên nếu đã push'], ['Tìm lại HEAD cũ', 'git reflog', 'Có, thao tác local']]
+          }
+        },
+        en: {
+          module: 'Module 10',
+          nav: '10. Undo and recovery',
+          title: 'Undo and recovery: fix mistakes without losing data',
+          lead: 'Git has many ways to go back, but each command affects different areas: working tree, index, or commit history. The wrong command can discard uncommitted work.',
+          definition: 'restore is commonly used to discard file changes. revert creates a new commit that reverses an older commit. reset moves a branch and can affect the index or working tree.',
+          usage: 'Use revert for commits that are already public. Use reset --soft to combine local commits before pushing. Use reflog when you need to find a previous HEAD.',
+          caseStudy: 'A commit that causes a production bug has already been merged into main. Do not reset main. Create a reversing commit with git revert, push it, let CI run, and then fix the bug in a new PR.',
+          bestPractices: ['Before dangerous commands, run git status and create a backup branch if needed.', 'Avoid reset --hard when you have uncommitted changes.', 'Public history: revert. Local history: reset or rebase only when you understand the impact.'],
+          commands: '# Discard uncommitted file changes\ngit restore src/cart.js\n\n# Reverse a public commit\ngit revert a1b2c3d\n\n# Recover from an accidental reset\ngit reflog\ngit switch -c rescue HEAD@{2}',
+          table: {
+            headers: ['Situation', 'Recommended command', 'Safe for public history?'],
+            rows: [['Unstage a file', 'git restore --staged file', 'Yes'], ['Discard uncommitted changes', 'git restore file', 'Yes, but file changes are lost'], ['Reverse a pushed commit', 'git revert <sha>', 'Yes'], ['Combine local commits', 'git reset --soft HEAD~2', 'Not if already pushed'], ['Find an old HEAD', 'git reflog', 'Yes, local operation']]
+          }
+        }
+      },
+      {
+        id: 'rebase',
+        icon: 'bi-arrow-up-right',
+        vi: {
+          module: 'Module 11',
+          nav: '11. Rebase và rewrite',
+          title: 'Rebase và rewrite history',
+          lead: 'Rebase replay commit của bạn lên nền mới, giúp history thẳng hơn. Nhưng nó tạo commit mới, vì vậy cần kỷ luật khi làm việc chung.',
+          definition: 'git rebase lấy chuỗi commit trên branch hiện tại và áp lại lên một base mới. Interactive rebase cho phép reword, edit, squash, fixup, drop commit.',
+          usage: 'Rebase branch feature của riêng bạn lên origin/main trước khi PR. Nếu cần push lại sau rewrite, dùng --force-with-lease thay vì --force.',
+          caseStudy: 'Branch của bạn có 7 commit "fix typo", "try again". Trước khi review, dùng interactive rebase để gom thành 2 commit: logic và test.',
+          bestPractices: ['Không rebase commit đã public mà người khác đã dựa vào.', 'Rebase để dọn dẹp branch cá nhân, không để che giấu lịch sử quan trọng của main.', 'Sau rebase, chạy test vì conflict có thể được giải quyết sai về logic.'],
+          commands: '# Cập nhật branch feature theo main mới nhất\ngit fetch origin\ngit switch feature/coupon\ngit rebase origin/main\n\n# Nếu có conflict\ngit status\n# sửa file\ngit add src/coupon.ts\ngit rebase --continue\n\n# Dọn dẹp 4 commit gần nhất\ngit rebase -i HEAD~4\n\n# Push sau khi rewrite branch cá nhân\ngit push --force-with-lease',
+          callout: 'Quy tắc vàng: merge giữ nguyên lịch sử, rebase viết lại cách lịch sử được trình bày. Kết quả file có thể giống nhau, nhưng hình dạng history khác nhau.'
+        },
+        en: {
+          module: 'Module 11',
+          nav: '11. Rebase and rewrite',
+          title: 'Rebase and history rewriting',
+          lead: 'Rebase replays your commits onto a new base, making history more linear. It creates new commits, so shared work requires discipline.',
+          definition: 'git rebase takes commits from the current branch and applies them onto a new base. Interactive rebase lets you reword, edit, squash, fixup, or drop commits.',
+          usage: 'Rebase your own feature branch onto origin/main before opening or updating a PR. If you must push after rewriting, use --force-with-lease instead of --force.',
+          caseStudy: 'Your branch has seven commits such as "fix typo" and "try again". Before review, use interactive rebase to combine them into two commits: logic and tests.',
+          bestPractices: ['Do not rebase public commits that other people already depend on.', 'Use rebase to clean your personal branch, not to hide important main history.', 'After rebase, run tests because conflicts can be resolved incorrectly at the logic level.'],
+          commands: '# Update a feature branch onto the latest main\ngit fetch origin\ngit switch feature/coupon\ngit rebase origin/main\n\n# If conflicts appear\ngit status\n# edit files\ngit add src/coupon.ts\ngit rebase --continue\n\n# Clean up the last 4 commits\ngit rebase -i HEAD~4\n\n# Push after rewriting your own branch\ngit push --force-with-lease',
+          callout: 'Golden rule: merge preserves history, rebase rewrites how history is presented. The resulting files may match, but the commit graph is different.'
+        }
+      },
+      {
+        id: 'stash-worktree',
+        icon: 'bi-box',
+        vi: {
+          module: 'Module 12',
+          nav: '12. Stash và worktree',
+          title: 'Stash và worktree: xử lý việc đang dở',
+          lead: 'Khi đang làm dở mà cần chuyển nhánh, Git cho bạn hai công cụ: stash để cất tạm thay đổi, worktree để có nhiều working tree song song.',
+          definition: 'git stash lưu trạng thái dirty của working directory vào stack. git worktree tạo working tree liên kết với cùng repository để checkout branch khác.',
+          usage: 'Dùng stash cho thay đổi tạm thời nhỏ. Dùng worktree khi cần sửa hotfix trong khi branch hiện tại đang có build, file tạm, state phức tạp.',
+          caseStudy: 'Bạn đang refactor 20 file. Production cần hotfix. Thay vì stash một khối thay đổi lớn, tạo worktree ../shop-hotfix từ main và sửa riêng.',
+          bestPractices: ['Đặt message cho stash: git stash push -m "wip coupon form".', 'Không để stash thành kho rác lâu ngày; apply/drop sau khi xong.', 'Với worktree, xóa bằng git worktree remove để Git dọn metadata đúng cách.'],
+          commands: '# Stash có message và xem danh sách\ngit stash push -m "wip coupon form"\ngit stash list\ngit stash pop\n\n# Stash cả file untracked\ngit stash push -u -m "wip with new files"\n\n# Tạo worktree cho hotfix\ngit worktree add ../shop-hotfix -b hotfix/payment-timeout main\ncd ../shop-hotfix\n# sửa lỗi, commit, push\ngit worktree remove ../shop-hotfix'
+        },
+        en: {
+          module: 'Module 12',
+          nav: '12. Stash and worktree',
+          title: 'Stash and worktree: handle unfinished work',
+          lead: 'When you need to switch context while work is unfinished, Git gives you two tools: stash for temporary changes and worktree for parallel working trees.',
+          definition: 'git stash stores a dirty working directory state on a stack. git worktree creates another working tree linked to the same repository so you can check out another branch.',
+          usage: 'Use stash for small temporary changes. Use worktree when you need a hotfix while the current branch has build artifacts, temporary files, or complex state.',
+          caseStudy: 'You are refactoring 20 files when production needs a hotfix. Instead of stashing a large unfinished change, create ../shop-hotfix from main and work separately.',
+          bestPractices: ['Give stashes messages: git stash push -m "wip coupon form".', 'Do not let stash become long-term clutter; apply or drop entries after use.', 'Remove worktrees with git worktree remove so Git cleans metadata correctly.'],
+          commands: '# Stash with a message and inspect the list\ngit stash push -m "wip coupon form"\ngit stash list\ngit stash pop\n\n# Stash untracked files too\ngit stash push -u -m "wip with new files"\n\n# Create a worktree for a hotfix\ngit worktree add ../shop-hotfix -b hotfix/payment-timeout main\ncd ../shop-hotfix\n# fix, commit, push\ngit worktree remove ../shop-hotfix'
+        }
+      },
+      {
+        id: 'release',
+        icon: 'bi-tag',
+        vi: {
+          module: 'Module 13',
+          nav: '13. Tag và release',
+          title: 'Tag và release: đánh dấu mốc sản phẩm',
+          lead: 'Tag giúp gắn tên ổn định cho một commit, thường dùng cho phiên bản release, hotfix và artifact build.',
+          definition: 'Lightweight tag chỉ là tên trỏ đến commit. Annotated tag có metadata, message, người tạo và có thể được ký. Release chuyển tag thành mốc phân phối sản phẩm trên hosting.',
+          usage: 'Dùng Semantic Versioning khi phù hợp: v1.4.2. Tạo annotated tag cho release chính thức, push tag lên remote, tạo changelog từ commit/PR.',
+          caseStudy: 'Sau khi merge hotfix vào main, team tag v2.3.1, pipeline build Docker image cùng tag, release notes ghi rõ lỗi đã sửa và cách rollback.',
+          bestPractices: ['Không di chuyển tag đã public nếu artifact đã phát hành.', 'Release note nên nói tác động người dùng, migration và rủi ro.', 'Tag trên commit đã qua CI, không tag trên branch local chưa push.'],
+          commands: '# Tạo annotated tag\ngit tag -a v1.4.0 -m "Release v1.4.0"\n\n# Xem và đẩy tag\ngit tag\ngit show v1.4.0\ngit push origin v1.4.0\n\n# Đẩy tất cả tag local\ngit push origin --tags'
+        },
+        en: {
+          module: 'Module 13',
+          nav: '13. Tags and releases',
+          title: 'Tags and releases: mark product milestones',
+          lead: 'A tag gives a stable name to a commit, commonly used for releases, hotfixes, and build artifacts.',
+          definition: 'A lightweight tag is just a name pointing to a commit. An annotated tag includes metadata, a message, the creator, and can be signed. A release turns a tag into a distribution milestone on a hosting platform.',
+          usage: 'Use Semantic Versioning when appropriate: v1.4.2. Create annotated tags for official releases, push tags to the remote, and generate changelogs from commits or PRs.',
+          caseStudy: 'After merging a hotfix into main, the team tags v2.3.1, the pipeline builds a Docker image with the same tag, and release notes explain the fix and rollback plan.',
+          bestPractices: ['Do not move a public tag after artifacts have been released.', 'Release notes should explain user impact, migrations, and risks.', 'Tag commits that passed CI, not unpushed local branch states.'],
+          commands: '# Create an annotated tag\ngit tag -a v1.4.0 -m "Release v1.4.0"\n\n# Inspect and push the tag\ngit tag\ngit show v1.4.0\ngit push origin v1.4.0\n\n# Push all local tags\ngit push origin --tags'
+        }
+      },
+      {
+        id: 'repo-hygiene',
+        icon: 'bi-shield-check',
+        vi: {
+          module: 'Module 14',
+          nav: '14. .gitignore và hygiene',
+          title: 'Repository hygiene: .gitignore, .gitattributes, secrets',
+          lead: 'Repo sạch giúp clone nhanh, review rõ, CI ổn định và giảm nguy cơ lộ thông tin nhạy cảm.',
+          definition: '.gitignore khai báo mẫu file Git nên bỏ qua. .gitattributes khai báo cách Git xử lý file: line ending, diff driver, merge strategy, LFS tracking.',
+          usage: 'Commit file ignore ngay đầu dự án. Không ignore file cấu hình mẫu cần thiết; hãy commit .env.example thay vì .env.',
+          caseStudy: 'Team Node.js vô tình commit node_modules, repo phình lên hàng trăm MB. Giải pháp: thêm ignore, xóa khỏi index, nếu đã vào history lớn thì cần migration có kế hoạch.',
+          bestPractices: ['Không commit secrets. Nếu lộ secret, rotate ngay, không chỉ xóa commit.', 'Ignore output build, cache, log, file local IDE nếu không cần chia sẻ.', 'Chuẩn hóa LF/CRLF bằng .gitattributes trong repo có nhiều hệ điều hành.'],
+          commands: '# .gitignore mẫu\nnode_modules/\ndist/\n.env\n*.log\n.DS_Store\n\n# Nếu file đã bị track trước khi ignore\ngit rm --cached .env\ngit commit -m "chore(repo): stop tracking local env file"\n\n# .gitattributes mẫu\n* text=auto\n*.sh text eol=lf\n*.bat text eol=crlf'
+        },
+        en: {
+          module: 'Module 14',
+          nav: '14. .gitignore and hygiene',
+          title: 'Repository hygiene: .gitignore, .gitattributes, secrets',
+          lead: 'A clean repository clones faster, reviews more clearly, keeps CI stable, and reduces the risk of leaking sensitive data.',
+          definition: '.gitignore declares file patterns Git should ignore. .gitattributes declares how Git handles files: line endings, diff drivers, merge strategy, and LFS tracking.',
+          usage: 'Commit ignore rules early. Do not ignore useful template configuration; commit .env.example instead of .env.',
+          caseStudy: 'A Node.js team accidentally commits node_modules and the repository grows by hundreds of MB. Fix: add ignore rules, remove it from the index, and plan history cleanup if it already polluted history.',
+          bestPractices: ['Do not commit secrets. If a secret leaks, rotate it immediately; deleting the commit is not enough.', 'Ignore build outputs, caches, logs, and local IDE files that do not need sharing.', 'Standardize LF/CRLF with .gitattributes when the team uses multiple operating systems.'],
+          commands: '# Example .gitignore\nnode_modules/\ndist/\n.env\n*.log\n.DS_Store\n\n# If the file was tracked before being ignored\ngit rm --cached .env\ngit commit -m "chore(repo): stop tracking local env file"\n\n# Example .gitattributes\n* text=auto\n*.sh text eol=lf\n*.bat text eol=crlf'
+        }
+      },
+      {
+        id: 'debugging',
+        icon: 'bi-bug',
+        vi: {
+          module: 'Module 15',
+          nav: '15. Cherry-pick, blame, bisect',
+          title: 'Cherry-pick, blame, bisect: dùng Git để debug',
+          lead: 'Git không chỉ để lưu code. Nó là công cụ điều tra: lấy một commit cần thiết, tìm tác giả/thời điểm, và binary search bug trong history.',
+          definition: 'cherry-pick áp một commit vào branch hiện tại. blame gắn dòng code với commit. bisect dùng binary search để tìm commit đầu tiên gây lỗi.',
+          usage: 'Dùng cherry-pick cho hotfix cần đưa từ branch release về main hoặc ngược lại. Dùng bisect khi biết một mốc tốt và một mốc xấu, đặc biệt hiệu quả nếu có automated test.',
+          caseStudy: 'Bạn release v1.8 bị lỗi login, v1.7 tốt. Chạy git bisect start HEAD v1.7.0 và cho test tự động xác định commit gây lỗi trong vài phút.',
+          bestPractices: ['Cherry-pick nên đi kèm lý do trong PR để tránh duplicate logic khó hiểu.', 'Luôn git bisect reset sau khi xong.', 'Blame để tìm bối cảnh và người có thể giải thích, không để quy trách nhiệm cá nhân.'],
+          commands: '# Lấy một commit hotfix sang branch release\ngit switch release/1.8\ngit cherry-pick a1b2c3d\n\n# Tìm commit gây lỗi bằng bisect\ngit bisect start\ngit bisect bad\ngit bisect good v1.7.0\n# chạy test, đánh dấu good/bad mỗi vòng\ngit bisect good\ngit bisect bad\ngit bisect reset\n\n# Tự động hóa bisect\ngit bisect start HEAD v1.7.0\ngit bisect run npm test'
+        },
+        en: {
+          module: 'Module 15',
+          nav: '15. Cherry-pick, blame, bisect',
+          title: 'Cherry-pick, blame, bisect: use Git for debugging',
+          lead: 'Git is not only for saving code. It is an investigation tool: apply a needed commit, find author/time context, and binary-search bugs through history.',
+          definition: 'cherry-pick applies a commit onto the current branch. blame connects lines to commits. bisect uses binary search to find the first bad commit.',
+          usage: 'Use cherry-pick when a hotfix must move from a release branch to main or the reverse. Use bisect when you know one good point and one bad point, especially with automated tests.',
+          caseStudy: 'Release v1.8 has a login bug while v1.7 is good. Run git bisect start HEAD v1.7.0 and let automated tests identify the bad commit in minutes.',
+          bestPractices: ['Cherry-picks should explain why in the PR to avoid confusing duplicated logic.', 'Always run git bisect reset when done.', 'Use blame to find context and people who can explain, not to assign personal blame.'],
+          commands: '# Apply a hotfix commit onto a release branch\ngit switch release/1.8\ngit cherry-pick a1b2c3d\n\n# Find a bad commit with bisect\ngit bisect start\ngit bisect bad\ngit bisect good v1.7.0\n# run tests and mark each round good/bad\ngit bisect good\ngit bisect bad\ngit bisect reset\n\n# Automate bisect\ngit bisect start HEAD v1.7.0\ngit bisect run npm test'
+        }
+      },
+      {
+        id: 'advanced',
+        icon: 'bi-cpu',
+        vi: {
+          module: 'Module 16',
+          nav: '16. Submodule, LFS, hooks',
+          title: 'Advanced Git: submodule, LFS, hooks',
+          lead: 'Những công cụ này nên dùng đúng lúc: submodule cho dependency bằng repo, LFS cho file lớn, hooks cho automation chính sách.',
+          definition: 'Submodule gắn một repo khác vào repo hiện tại tại một commit cụ thể. Git LFS thay file lớn bằng pointer trong Git và lưu nội dung trên server LFS. Hooks là script chạy khi có sự kiện Git.',
+          usage: 'Dùng submodule khi cần khóa version của repo phụ thuộc. Dùng LFS cho ảnh, video, model, file thiết kế lớn. Dùng hook client để lint nhanh, hook server/CI để enforce thật sự.',
+          caseStudy: 'Game team có file PSD và audio lớn. Nếu commit trực tiếp, clone chậm và repo phình to. Dùng Git LFS track *.psd, *.wav, còn code vẫn theo workflow Git bình thường.',
+          bestPractices: ['Submodule tăng độ phức tạp clone/update; chỉ dùng khi dependency cần độc lập repo.', 'Thiết lập LFS từ đầu trước khi file lớn vào history.', 'Hook client không thay thế CI vì hook không tự động đi theo clone nếu chưa có tool quản lý.'],
+          commands: '# Submodule\ngit submodule add git@github.com:org/design-system.git vendor/design-system\ngit submodule update --init --recursive\n\n# Git LFS\ngit lfs install\ngit lfs track "*.psd"\ngit add .gitattributes assets/home.psd\ngit commit -m "chore(assets): track design files with Git LFS"\n\n# Hook pre-commit đơn giản\nprintf "npm test\\n" > .git/hooks/pre-commit\nchmod +x .git/hooks/pre-commit'
+        },
+        en: {
+          module: 'Module 16',
+          nav: '16. Submodule, LFS, hooks',
+          title: 'Advanced Git: submodules, LFS, hooks',
+          lead: 'Use these tools at the right time: submodules for repository dependencies, LFS for large files, and hooks for automation policy.',
+          definition: 'A submodule attaches another repository to the current repository at a specific commit. Git LFS replaces large files with pointers in Git and stores content on an LFS server. Hooks are scripts that run on Git events.',
+          usage: 'Use submodules when you must lock the version of a repository dependency. Use LFS for images, videos, models, and large design files. Use client hooks for quick linting and server/CI checks for real enforcement.',
+          caseStudy: 'A game team has large PSD and audio files. If committed directly, clones become slow and history grows huge. Track *.psd and *.wav with Git LFS while code follows normal Git workflow.',
+          bestPractices: ['Submodules add clone/update complexity; use them only when the dependency truly needs an independent repository.', 'Set up LFS before large files enter history.', 'Client hooks do not replace CI because hooks do not automatically travel with clones unless managed by a tool.'],
+          commands: '# Submodule\ngit submodule add git@github.com:org/design-system.git vendor/design-system\ngit submodule update --init --recursive\n\n# Git LFS\ngit lfs install\ngit lfs track "*.psd"\ngit add .gitattributes assets/home.psd\ngit commit -m "chore(assets): track design files with Git LFS"\n\n# Simple pre-commit hook\nprintf "npm test\\n" > .git/hooks/pre-commit\nchmod +x .git/hooks/pre-commit'
+        }
+      },
+      {
+        id: 'playbooks',
+        icon: 'bi-journal-code',
+        special: 'playbooks',
+        vi: {
+          module: 'Module 17',
+          nav: '17. Case studies tổng hợp',
+          title: 'Case studies tổng hợp cho dự án thực tế',
+          lead: 'Phần này gộp các tình huống hay gặp và đưa ra playbook để học viên có thể áp dụng ngay trong team.',
+          cases: [['Case 1: Bắt đầu feature mới', 'Cập nhật main, tạo branch từ main mới nhất, commit nhỏ theo từng bước, push branch, mở PR sớm. Reviewer nhìn được mục tiêu và CI chạy từ đầu.'], ['Case 2: Hotfix production', 'Tạo branch hotfix từ tag/release branch phù hợp, sửa nhỏ nhất có thể, thêm test hồi quy, tag release patch, merge ngược về main để không mất fix.'], ['Case 3: PR bị conflict', 'Fetch main mới, rebase branch cá nhân hoặc merge main theo quy ước team, sửa conflict, chạy test, push lại. Nếu đã có review, thông báo reviewer về phần conflict đã sửa.'], ['Case 4: Lộ secret', 'Rotate secret ngay. Xóa file và commit fix. Nếu cần xóa khỏi history, lập kế hoạch rewrite repo, thông báo team reclone/rebase, cập nhật pipeline và secret scanner.']],
+          quizQuestion: 'Commit đã push lên main gây lỗi production. Cách nào an toàn nhất để đảo ngược?',
+          quizOptions: [['reset', 'git reset --hard HEAD~1 rồi force push main'], ['revert', 'git revert <sha> rồi push commit đảo ngược'], ['delete', 'Xóa file lỗi trên máy local và không commit']]
+        },
+        en: {
+          module: 'Module 17',
+          nav: '17. Combined case studies',
+          title: 'Combined case studies for real projects',
+          lead: 'This section groups common situations and gives playbooks learners can apply immediately with a team.',
+          cases: [['Case 1: Start a new feature', 'Update main, create a branch from the latest main, commit in small steps, push the branch, and open a PR early. Reviewers can see intent and CI runs from the beginning.'], ['Case 2: Production hotfix', 'Create a hotfix branch from the proper tag or release branch, make the smallest fix possible, add regression tests, tag a patch release, and merge back to main.'], ['Case 3: PR has conflicts', 'Fetch the latest main, rebase your branch or merge main according to team convention, resolve conflicts, run tests, and push again. If review already happened, tell reviewers what conflict resolution changed.'], ['Case 4: Secret leaked', 'Rotate the secret immediately. Remove the file and commit the fix. If history cleanup is required, plan the rewrite, tell the team to reclone/rebase, and update pipeline plus secret scanning.']],
+          quizQuestion: 'A commit already pushed to main breaks production. What is the safest way to reverse it?',
+          quizOptions: [['reset', 'git reset --hard HEAD~1 then force-push main'], ['revert', 'git revert <sha> then push the reversing commit'], ['delete', 'Delete the broken file locally and do not commit']]
+        }
+      },
+      {
+        id: 'cheatsheet',
+        icon: 'bi-terminal',
+        special: 'cheatsheet',
+        vi: {
+          module: 'Module 18',
+          nav: '18. Cheat sheet',
+          title: 'Cheat sheet lệnh Git hay dùng',
+          lead: 'Bảng lệnh nhanh cho học viên khi bắt đầu làm dự án thật.',
+          table: {
+            headers: ['Nhóm', 'Lệnh', 'Mục đích'],
+            rows: [['Khởi tạo', 'git init, git clone URL', 'Tạo repo mới hoặc lấy repo từ remote.'], ['Trạng thái', 'git status -sb, git diff', 'Xem file nào thay đổi và thay đổi gì.'], ['Commit', 'git add -p, git commit -m', 'Chọn thay đổi và lưu snapshot.'], ['Branch', 'git switch -c name, git branch -d name', 'Tạo/chuyển/xóa branch.'], ['History', 'git log --oneline --graph --all', 'Xem commit graph.'], ['Remote', 'git fetch --prune, git pull --ff-only, git push -u origin branch', 'Đồng bộ với server.'], ['Undo', 'git restore, git revert, git reflog', 'Bỏ thay đổi, đảo ngược commit, tìm lại HEAD.'], ['Nâng cao', 'git rebase -i, git bisect, git worktree', 'Dọn history, debug, làm nhiều branch song song.']]
+          },
+          commands: 'git config --global alias.st "status -sb"\ngit config --global alias.lg "log --oneline --decorate --graph --all"\ngit config --global alias.last "log -1 HEAD --stat"\ngit config --global alias.unstage "restore --staged"'
+        },
+        en: {
+          module: 'Module 18',
+          nav: '18. Cheat sheet',
+          title: 'Common Git command cheat sheet',
+          lead: 'A quick command table for learners starting real project work.',
+          table: {
+            headers: ['Group', 'Command', 'Purpose'],
+            rows: [['Initialize', 'git init, git clone URL', 'Create a new repository or clone one from a remote.'], ['Status', 'git status -sb, git diff', 'See which files changed and what changed.'], ['Commit', 'git add -p, git commit -m', 'Select changes and save a snapshot.'], ['Branch', 'git switch -c name, git branch -d name', 'Create, switch, or delete branches.'], ['History', 'git log --oneline --graph --all', 'Inspect the commit graph.'], ['Remote', 'git fetch --prune, git pull --ff-only, git push -u origin branch', 'Synchronize with the server.'], ['Undo', 'git restore, git revert, git reflog', 'Discard changes, reverse commits, and recover HEAD.'], ['Advanced', 'git rebase -i, git bisect, git worktree', 'Clean history, debug, and work on multiple branches.']]
+          },
+          commands: 'git config --global alias.st "status -sb"\ngit config --global alias.lg "log --oneline --decorate --graph --all"\ngit config --global alias.last "log -1 HEAD --stat"\ngit config --global alias.unstage "restore --staged"'
+        }
+      }
+    ];
+
+    const sources = [
+      ['Git SCM / Pro Git', [['Pro Git Book', 'https://git-scm.com/book/en/v2'], ['What is Git?', 'https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F'], ['Recording Changes to the Repository', 'https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository'], ['Branches in a Nutshell', 'https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell'], ['Rebasing', 'https://git-scm.com/book/en/v2/Git-Branching-Rebasing']]],
+      ['GitHub Docs', [['About Git', 'https://docs.github.com/en/get-started/using-git/about-git'], ['About pull requests', 'https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests'], ['About SSH', 'https://docs.github.com/en/authentication/connecting-to-github-with-ssh/about-ssh']]],
+      ['Git tools', [['Stashing and Cleaning', 'https://git-scm.com/book/en/v2/Git-Tools-Stashing-and-Cleaning'], ['Reset Demystified', 'https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified'], ['Debugging with Git', 'https://git-scm.com/book/en/v2/Git-Tools-Debugging-with-Git'], ['Git Hooks', 'https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks'], ['git-worktree documentation', 'https://git-scm.com/docs/git-worktree']]],
+      ['Workflow and large files', [['Atlassian Gitflow Workflow', 'https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow'], ['Atlassian Merge Conflicts', 'https://www.atlassian.com/git/tutorials/using-branches/merge-conflicts'], ['Atlassian Rewriting History', 'https://www.atlassian.com/git/tutorials/rewriting-history'], ['Git Large File Storage', 'https://git-lfs.com/']]]
+    ];
+
+    const root = document.documentElement;
+    const courseNav = document.getElementById('courseNav');
+    const courseContent = document.getElementById('courseContent');
+    const search = document.getElementById('lessonSearch');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    let currentLang = localStorage.getItem('git-training-language') || 'vi';
+    let sectionObserver;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function list(items) {
+      return `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+    }
+
+    function codePanel(code, title) {
+      return `<div class="code-panel"><div class="code-title"><i class="bi bi-terminal"></i>${escapeHtml(title)}</div><pre><code>${escapeHtml(code)}</code></pre></div>`;
+    }
+
+    function flowStrip(flow) {
+      if (!flow) return '';
+      return `<div class="flow-strip">${flow.map(([title, body]) => `<div class="flow-step"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(body)}</span></div>`).join('')}</div>`;
+    }
+
+    function dataTable(table) {
+      if (!table) return '';
+      return `<div class="table-wrap"><table class="table"><thead><tr>${table.headers.map(header => `<th>${escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(row => `<tr>${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function renderHero() {
+      const h = hero[currentLang];
+      const t = ui[currentLang];
+      return `
+        <section class="hero-panel lesson" id="overview" data-title="${escapeHtml(h.title)} ${escapeHtml(h.lead)}">
+          <div class="hero-content">
+            <div class="hero-copy">
+              <h2>${escapeHtml(h.title)}</h2>
+              <p>${escapeHtml(h.lead)}</p>
+              ${flowStrip(h.steps)}
+              <div class="hero-metrics">${h.metrics.map(([number, label]) => `<div class="metric"><strong>${escapeHtml(number)}</strong><span>${escapeHtml(label)}</span></div>`).join('')}</div>
+            </div>
+            <div class="git-visual">
+              <div class="graph-board" aria-label="Git graph">
+                <div class="terminal-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="graph-canvas">
+                  <div class="graph-row"><span>main</span><span class="commit-line"><span class="commit-dot"></span></span><span class="branch-tag">v1.0</span></div>
+                  <div class="graph-row"><span>feature/login</span><span class="commit-line"><span class="commit-dot teal"></span></span><span class="branch-tag">PR #42</span></div>
+                  <div class="graph-row"><span>hotfix/payment</span><span class="commit-line"><span class="commit-dot green"></span></span><span class="branch-tag">release</span></div>
+                  ${codePanel('git switch -c feature/login\ngit add src/auth\ngit commit -m "feat(auth): add login validation"\ngit fetch origin\ngit rebase origin/main\ngit push -u origin feature/login', t.workflowDemo)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGenericLesson(lesson) {
+      const t = ui[currentLang];
+      const l = lesson[currentLang];
+      return `
+        <section class="lesson" id="${lesson.id}" data-title="${escapeHtml([l.nav, l.title, l.lead, l.definition, l.usage, l.caseStudy].join(' '))}">
+          <div class="lesson-header">
+            <div>
+              <div class="lesson-kicker"><i class="bi ${lesson.icon}"></i>${escapeHtml(l.module)}</div>
+              <h2>${escapeHtml(l.title)}</h2>
+              <p class="lead">${escapeHtml(l.lead)}</p>
+            </div>
+            <label class="done-toggle"><input type="checkbox" data-progress="${lesson.id}"> ${escapeHtml(t.done)}</label>
+          </div>
+          <div class="lesson-body">
+            ${flowStrip(l.flow)}
+            <div class="info-grid">
+              <div class="info-box accent"><h3><i class="bi bi-book"></i>${escapeHtml(t.definition)}</h3><p>${escapeHtml(l.definition)}</p></div>
+              <div class="info-box teal"><h3><i class="bi bi-tools"></i>${escapeHtml(t.usage)}</h3><p>${escapeHtml(l.usage)}</p></div>
+              <div class="info-box green"><h3><i class="bi bi-briefcase"></i>${escapeHtml(t.caseStudy)}</h3><p>${escapeHtml(l.caseStudy)}</p></div>
+              <div class="info-box blue"><h3><i class="bi bi-check2-square"></i>${escapeHtml(t.bestPractices)}</h3>${list(l.bestPractices)}</div>
+            </div>
+            ${codePanel(l.commands, t.syntaxDemo)}
+            ${dataTable(l.table)}
+            ${l.callout ? `<div class="callout">${escapeHtml(l.callout)}</div>` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPlaybooks(lesson) {
+      const t = ui[currentLang];
+      const l = lesson[currentLang];
+      return `
+        <section class="lesson" id="${lesson.id}" data-title="${escapeHtml([l.nav, l.title, l.lead].join(' '))}">
+          <div class="lesson-header">
+            <div>
+              <div class="lesson-kicker"><i class="bi ${lesson.icon}"></i>${escapeHtml(l.module)}</div>
+              <h2>${escapeHtml(l.title)}</h2>
+              <p class="lead">${escapeHtml(l.lead)}</p>
+            </div>
+            <label class="done-toggle"><input type="checkbox" data-progress="${lesson.id}"> ${escapeHtml(t.done)}</label>
+          </div>
+          <div class="lesson-body">
+            <div class="info-grid">${l.cases.map((item, index) => `<div class="info-box ${['accent', 'teal', 'green', 'blue'][index]}"><h3><i class="bi bi-briefcase"></i>${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p></div>`).join('')}</div>
+            <div class="command-lab">
+              <div>
+                <label for="taskType">${escapeHtml(t.taskType)}</label>
+                <select class="form-select mb-3" id="taskType">
+                  <option value="feature">Feature</option>
+                  <option value="hotfix">Hotfix</option>
+                  <option value="release">Release</option>
+                  <option value="cleanup">Cleanup</option>
+                </select>
+                <label for="branchName">${escapeHtml(t.branchName)}</label>
+                <input class="form-control mb-3" id="branchName" value="coupon">
+                <button class="btn btn-git w-100" id="generateCommands" type="button"><i class="bi bi-terminal me-1"></i>${escapeHtml(t.generateWorkflow)}</button>
+              </div>
+              <div class="code-panel m-0"><div class="code-title"><i class="bi bi-magic"></i>${escapeHtml(t.commandLab)}</div><pre><code id="labOutput"></code></pre></div>
+            </div>
+            <div class="info-box mt-3">
+              <h3><i class="bi bi-question-circle"></i>Mini quiz</h3>
+              <p>${escapeHtml(l.quizQuestion)}</p>
+              <div class="quiz" data-answer="revert">${l.quizOptions.map(([value, label]) => `<button class="quiz-option" type="button" data-value="${escapeHtml(value)}">${escapeHtml(label)}</button>`).join('')}</div>
+              <div class="quiz-result"></div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCheatsheet(lesson) {
+      const t = ui[currentLang];
+      const l = lesson[currentLang];
+      return `
+        <section class="lesson" id="${lesson.id}" data-title="${escapeHtml([l.nav, l.title, l.lead].join(' '))}">
+          <div class="lesson-header">
+            <div>
+              <div class="lesson-kicker"><i class="bi ${lesson.icon}"></i>${escapeHtml(l.module)}</div>
+              <h2>${escapeHtml(l.title)}</h2>
+              <p class="lead">${escapeHtml(l.lead)}</p>
+            </div>
+            <label class="done-toggle"><input type="checkbox" data-progress="${lesson.id}"> ${escapeHtml(t.done)}</label>
+          </div>
+          <div class="lesson-body">
+            ${dataTable(l.table)}
+            ${codePanel(l.commands, currentLang === 'vi' ? 'Alias nên có' : 'Useful aliases')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSources() {
+      const t = ui[currentLang];
+      return `
+        <section class="lesson" id="sources" data-title="${escapeHtml(t.navSources)}">
+          <div class="lesson-header">
+            <div>
+              <div class="lesson-kicker"><i class="bi bi-link-45deg"></i>Sources</div>
+              <h2>${escapeHtml(t.navSources)}</h2>
+              <p class="lead">${escapeHtml(t.sourcesLead)}</p>
+            </div>
+          </div>
+          <div class="lesson-body source-list">
+            <div class="info-grid">${sources.map(([title, links]) => `<div class="info-box"><h3><i class="bi bi-link-45deg"></i>${escapeHtml(title)}</h3><ul>${links.map(([label, href]) => `<li><a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a></li>`).join('')}</ul></div>`).join('')}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLesson(lesson) {
+      if (lesson.special === 'playbooks') return renderPlaybooks(lesson);
+      if (lesson.special === 'cheatsheet') return renderCheatsheet(lesson);
+      return renderGenericLesson(lesson);
+    }
+
+    function renderNav() {
+      const t = ui[currentLang];
+      const items = [
+        { id: 'overview', icon: 'bi-grid-1x2', label: t.navOverview },
+        ...lessons.map(lesson => ({ id: lesson.id, icon: lesson.icon, label: lesson[currentLang].nav })),
+        { id: 'sources', icon: 'bi-link-45deg', label: t.navSources }
+      ];
+      courseNav.innerHTML = items.map(item => `<a href="#${item.id}"><i class="bi ${item.icon}"></i><span>${escapeHtml(item.label)}</span></a>`).join('');
+      courseNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => document.body.classList.remove('sidebar-open')));
+    }
+
+    function updateStaticText() {
+      const t = ui[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById('brandSubtitle').textContent = t.brandSubtitle;
+      document.getElementById('navSectionTitle').textContent = t.learningPath;
+      document.getElementById('progressTitle').textContent = t.progressTitle;
+      document.getElementById('progressHint').textContent = t.progressHint;
+      search.placeholder = t.searchPlaceholder;
+      document.querySelectorAll('.lang-toggle').forEach(button => {
+        button.textContent = t.languageLabel;
+        button.title = t.language;
+        button.setAttribute('aria-label', t.language);
+      });
+      document.querySelectorAll('.theme-toggle').forEach(button => {
+        button.title = t.theme;
+        button.setAttribute('aria-label', t.theme);
+      });
+      document.getElementById('printPage').title = t.print;
+      document.getElementById('printPage').setAttribute('aria-label', t.print);
+    }
+
+    function renderApp() {
+      renderNav();
+      courseContent.innerHTML = renderHero() + lessons.map(renderLesson).join('') + renderSources();
+      updateStaticText();
+      bindCopyButtons();
+      bindProgress();
+      bindQuiz();
+      bindCommandLab();
+      setupObserver();
+      restoreProgress();
+      applySearch();
+    }
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      localStorage.setItem('git-training-theme', theme);
+      document.querySelectorAll('.theme-toggle i').forEach(icon => {
+        icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+      });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('git-training-language', lang);
+      renderApp();
+    }
+
+    function getProgressChecks() {
+      return [...document.querySelectorAll('[data-progress]')];
+    }
+
+    function updateProgress(save = true) {
+      const checks = getProgressChecks();
+      const done = checks.filter(item => item.checked).length;
+      const percent = checks.length ? Math.round(done / checks.length * 100) : 0;
+      progressBar.style.width = `${percent}%`;
+      progressText.textContent = `${percent}%`;
+      if (save) {
+        localStorage.setItem('git-training-progress', JSON.stringify(checks.map(item => ({
+          id: item.dataset.progress,
+          checked: item.checked
+        }))));
+      }
+    }
+
+    function restoreProgress() {
+      const saved = JSON.parse(localStorage.getItem('git-training-progress') || '[]');
+      saved.forEach(row => {
+        const input = document.querySelector(`[data-progress="${row.id}"]`);
+        if (input) input.checked = row.checked;
+      });
+      updateProgress(false);
+    }
+
+    function bindProgress() {
+      getProgressChecks().forEach(input => input.addEventListener('change', () => updateProgress(true)));
+    }
+
+    function copyText(text, button) {
+      const showDone = () => {
+        const original = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-check2"></i>';
+        setTimeout(() => button.innerHTML = original, 1100);
+      };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(showDone);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+        showDone();
+      }
+    }
+
+    function bindCopyButtons() {
+      document.querySelectorAll('.code-panel').forEach(panel => {
+        const code = panel.querySelector('code');
+        if (!code || panel.querySelector('.copy-btn')) return;
+        const button = document.createElement('button');
+        button.className = 'copy-btn';
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Copy command');
+        button.innerHTML = '<i class="bi bi-copy"></i>';
+        button.addEventListener('click', () => copyText(code.innerText, button));
+        panel.appendChild(button);
+      });
+    }
+
+    function bindQuiz() {
+      document.querySelectorAll('.quiz').forEach(quiz => {
+        const answer = quiz.dataset.answer;
+        const result = quiz.parentElement.querySelector('.quiz-result');
+        quiz.querySelectorAll('.quiz-option').forEach(option => {
+          option.addEventListener('click', () => {
+            quiz.querySelectorAll('.quiz-option').forEach(item => item.classList.remove('correct', 'wrong'));
+            const isCorrect = option.dataset.value === answer;
+            option.classList.add(isCorrect ? 'correct' : 'wrong');
+            result.textContent = isCorrect ? ui[currentLang].quizCorrect : ui[currentLang].quizWrong;
+          });
+        });
+      });
+    }
+
+    function workflowTemplates(type, safeName) {
+      const scope = safeName.replace(/-/g, ' ');
+      return {
+        feature: `git switch main\ngit pull --ff-only\ngit switch -c feature/${safeName}\ngit add .\ngit commit -m "feat(${safeName}): implement ${scope}"\ngit push -u origin feature/${safeName}`,
+        hotfix: `git switch main\ngit pull --ff-only\ngit switch -c hotfix/${safeName}\ngit add .\ngit commit -m "fix(${safeName}): resolve production issue"\ngit push -u origin hotfix/${safeName}`,
+        release: `git switch main\ngit pull --ff-only\ngit tag -a v1.0.0 -m "Release v1.0.0"\ngit push origin v1.0.0`,
+        cleanup: `git status -sb\ngit log --oneline -5\ngit rebase -i HEAD~3\nnpm test\ngit push --force-with-lease`
+      }[type];
+    }
+
+    function updateLabOutput() {
+      const type = document.getElementById('taskType')?.value || 'feature';
+      const rawName = document.getElementById('branchName')?.value.trim() || 'coupon';
+      const safeName = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'task';
+      const output = document.getElementById('labOutput');
+      if (output) output.innerText = workflowTemplates(type, safeName);
+    }
+
+    function bindCommandLab() {
+      document.getElementById('generateCommands')?.addEventListener('click', updateLabOutput);
+      updateLabOutput();
+    }
+
+    function applySearch() {
+      const term = search.value.trim().toLowerCase();
+      const sections = [...document.querySelectorAll('.lesson')];
+      const links = [...document.querySelectorAll('#courseNav a')];
+      sections.forEach(section => {
+        const haystack = `${section.dataset.title || ''} ${section.innerText}`.toLowerCase();
+        section.classList.toggle('search-hidden', !!term && !haystack.includes(term));
+      });
+      links.forEach(link => {
+        const target = document.querySelector(link.getAttribute('href'));
+        link.classList.toggle('search-hidden', target && target.classList.contains('search-hidden'));
+      });
+    }
+
+    function setupObserver() {
+      if (sectionObserver) sectionObserver.disconnect();
+      sectionObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          document.querySelectorAll('#courseNav a').forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`);
+          });
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 });
+      document.querySelectorAll('.lesson').forEach(section => sectionObserver.observe(section));
+    }
+
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+    });
+
+    document.querySelectorAll('.lang-toggle').forEach(button => {
+      button.addEventListener('click', () => setLanguage(currentLang === 'vi' ? 'en' : 'vi'));
+    });
+
+    document.getElementById('printPage').addEventListener('click', () => window.print());
+    document.getElementById('openMenu').addEventListener('click', () => document.body.classList.toggle('sidebar-open'));
+    search.addEventListener('input', applySearch);
+
+    const backTop = document.getElementById('backTop');
+    window.addEventListener('scroll', () => backTop.classList.toggle('show', window.scrollY > 700));
+    backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    setTheme(localStorage.getItem('git-training-theme') || 'light');
+    renderApp();
+  </script>
+</body>
+</html>
